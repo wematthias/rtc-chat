@@ -4,34 +4,18 @@ import eu.weidenthaler.rtc_chat.sfu.utils.ByteBuilder;
 
 import java.util.List;
 
-public class NackPacket {
-
-    private static final int VERSION = 2;
+public class NackPacket extends FeedbackMessage {
     private static final int PADDING = 0;
     private static final int FMT = 1;
     private static final int PT = 205;
 
-    private final int mediaSource;
-    private final int packetSender;
     private final List<Integer> packetId;
     private final List<Integer> bitmapLostPackets;
     private final byte[] message;
 
-    public static class Builder {
-        private int mediaSource;
-        private int packetSender;
+    public static class Builder extends FeedbackMessage.Builder<Builder> {
         private List<Integer> packetId;
         private List<Integer> bitmapLostPackets;
-
-        public Builder mediaSource(int mediaSource) {
-            this.mediaSource = mediaSource;
-            return this;
-        }
-
-        public Builder packetSender(int packetSender) {
-            this.packetSender = packetSender;
-            return this;
-        }
 
         public Builder packetId(int packetId) {
             this.packetId = List.of(packetId);
@@ -53,14 +37,19 @@ public class NackPacket {
             return this;
         }
 
+        @Override
         public NackPacket build() {
             return new NackPacket(this);
+        }
+
+        @Override
+        protected Builder self() {
+            return this;
         }
     }
 
     private NackPacket(Builder builder) {
-        this.mediaSource = builder.mediaSource;
-        this.packetSender = builder.packetSender;
+        super(builder);
         this.packetId = builder.packetId;
         this.bitmapLostPackets = builder.bitmapLostPackets;
         this.message = constructMessage();
