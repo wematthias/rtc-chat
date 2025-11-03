@@ -28,4 +28,12 @@ public abstract class FeedbackMessage {
         this.mediaSource = builder.mediaSource;
         this.packetSender = builder.packetSender;
     }
+
+    public int getMediaSource() {
+        return mediaSource;
+    }
+
+    public int getPacketSender() {
+        return packetSender;
+    }
 }

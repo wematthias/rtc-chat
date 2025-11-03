@@ -77,4 +77,12 @@ public class NackPacket extends FeedbackMessage {
     public byte[] getMessage() {
         return this.message;
     }
+
+    public List<Integer> getPacketId() {
+        return packetId;
+    }
+
+    public List<Integer> getBitmapLostPackets() {
+        return bitmapLostPackets;
+    }
 }
