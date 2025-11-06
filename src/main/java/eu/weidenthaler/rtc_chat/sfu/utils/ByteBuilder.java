@@ -47,6 +47,15 @@ public class ByteBuilder {
         return value & ((1 << bitCount) - 1);
     }
 
+    public void setBytes(int from, int to, byte[] value) {
+        if (value.length * BITS_IN_BYTE > to - from) throw new IllegalArgumentException("Cannot set byte, value too long");
+        for (int i = 0; i < to - from; i++) {
+            int valueByte = value[i / BITS_IN_BYTE] & 0xff;
+            int bit = (valueByte >> ((BITS_IN_BYTE - 1) - (i % BITS_IN_BYTE))) & 1;
+            setBit(from + i, bit);
+        }
+    }
+
     public byte[] get() {
         return array;
     }

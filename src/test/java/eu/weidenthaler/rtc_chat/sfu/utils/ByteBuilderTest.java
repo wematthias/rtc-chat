@@ -218,4 +218,38 @@ public class ByteBuilderTest {
         ByteBuilder bb = new ByteBuilder(8);
         assertThrows(IllegalArgumentException.class, () -> bb.setSignedInt(0, 64, value));
     }
+
+    @Test
+    public void testSetBytes() {
+        byte[] value = new byte[2];
+        value[0] = (byte) 0xaa;
+        value[1] = (byte) 0xbb;
+        ByteBuilder bb = new ByteBuilder(3);
+
+        bb.setBytes(4, 20, value);
+        byte[] message = bb.get();
+
+        byte[] expected = new byte[3];
+        expected[0] = (byte) 0x0a;
+        expected[1] = (byte) 0xab;
+        expected[2] = (byte) 0xb0;
+        assertArrayEquals(expected, message);
+    }
+
+    @Test
+    public void testTooLongBytes() {
+        byte[] value = new byte[2];
+        ByteBuilder bb = new ByteBuilder(3);
+
+        assertThrows(IllegalArgumentException.class, () -> bb.setBytes(4, 8, value));
+    }
+
+    @Test
+    public void testInvalidBoundaries() {
+        byte[] value = new byte[2];
+        ByteBuilder bb = new ByteBuilder(3);
+
+        assertThrows(IllegalArgumentException.class, () -> bb.setBytes(-1, 4, value));
+        assertThrows(IllegalArgumentException.class, () -> bb.setBytes(20, 26, value));
+    }
 }

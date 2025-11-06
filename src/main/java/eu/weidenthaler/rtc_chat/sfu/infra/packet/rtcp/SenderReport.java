@@ -2,51 +2,37 @@ package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp;
 
 import eu.weidenthaler.rtc_chat.sfu.utils.ByteBuilder;
 
+import java.util.List;
+
 public class SenderReport {
+    private static final int VERSION = 2;
+    private static final int PADDING = 0;
+    private static final int PT = 200;
+    private static final int BITS_IN_BYTE = 8;
+
     private final int sender;
-    private final int timestampMSW;
-    private final int timestampLSW;
-    private final int rtpTimestamp;
-    private final int senderPacketCount;
-    private final int senderOctetCount;
+    private final SenderInfo senderInfo;
+    private final List<ReportBlock> reportBlock;
 
     private final byte[] message;
 
     public static class Builder {
         private int sender;
-        private int timestampMSW;
-        private int timestampLSW;
-        private int rtpTimestamp;
-        private int senderPacketCount;
-        private int senderOctetCount;
+        private SenderInfo senderInfo;
+        private List<ReportBlock> reportBlock;
 
         public Builder sender(int sender) {
             this.sender = sender;
             return this;
         }
 
-        public Builder timestampMSW(int timestampMSW) {
-            this.timestampMSW = timestampMSW;
+        public Builder senderInfo(SenderInfo senderInfo) {
+            this.senderInfo = senderInfo;
             return this;
         }
 
-        public Builder timestampLSW(int timestampLSW) {
-            this.timestampLSW = timestampLSW;
-            return this;
-        }
-
-        public Builder rtpTimestamp(int rtpTimestamp) {
-            this.rtpTimestamp = rtpTimestamp;
-            return this;
-        }
-
-        public Builder senderPacketCount(int senderPacketCount) {
-            this.senderPacketCount = senderPacketCount;
-            return this;
-        }
-
-        public Builder senderOctetCount(int senderOctetCount) {
-            this.senderOctetCount = senderOctetCount;
+        public Builder reportBlock(List<ReportBlock> reportBlock) {
+            this.reportBlock = reportBlock;
             return this;
         }
 
@@ -57,27 +43,35 @@ public class SenderReport {
 
     private SenderReport(Builder builder) {
         sender = builder.sender;
-        timestampMSW = builder.timestampMSW;
-        timestampLSW = builder.timestampLSW;
-        rtpTimestamp = builder.rtpTimestamp;
-        senderPacketCount = builder.senderPacketCount;
-        senderOctetCount = builder.senderOctetCount;
+        senderInfo = builder.senderInfo;
+        reportBlock = builder.reportBlock;
         message = createMessage();
     }
 
     private byte[] createMessage() {
-        ByteBuilder bb = new ByteBuilder(28);
-        bb.setInt(0, 2, 2);
-        bb.setInt(2, 3, 0);
-        bb.setInt(3, 8, 0);
-        bb.setInt(8, 16, 200);
-        bb.setInt(16, 32, 6);
+        int packetLength = 64 + BITS_IN_BYTE * senderInfo.getMessage().length;
+        for (ReportBlock rp : reportBlock) {
+            packetLength += BITS_IN_BYTE * rp.getMessage().length;
+        }
+        ByteBuilder bb = new ByteBuilder(packetLength / BITS_IN_BYTE);
+        bb.setInt(0, 2, VERSION);
+        bb.setInt(2, 3, PADDING);
+        bb.setInt(3, 8, reportBlock.size());
+        bb.setInt(8, 16, PT);
+        int length = 32;
+        length += senderInfo.getMessage().length * BITS_IN_BYTE;
+        for (ReportBlock rp : reportBlock) {
+            length += rp.getMessage().length * BITS_IN_BYTE;
+        }
+        bb.setInt(16, 32, length / 32);
         bb.setInt(32, 64, sender);
-        bb.setInt(64, 96, timestampMSW);
-        bb.setInt(96, 128, timestampLSW);
-        bb.setInt(128, 160, rtpTimestamp);
-        bb.setInt(160, 192, senderPacketCount);
-        bb.setInt(192, 224, senderOctetCount);
+        bb.setBytes(64, 64 + BITS_IN_BYTE * senderInfo.getMessage().length, senderInfo.getMessage());
+        int reportStart = 64 + BITS_IN_BYTE * senderInfo.getMessage().length;
+        for (ReportBlock rp : reportBlock) {
+            int reportEnd = reportStart + BITS_IN_BYTE * rp.getMessage().length;
+            bb.setBytes(reportStart, reportEnd, rp.getMessage());
+            reportStart = reportEnd;
+        }
         return bb.get();
     }
 
