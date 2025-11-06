@@ -2,8 +2,7 @@ package eu.weidenthaler.rtc_chat.sfu.utils;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ByteBuilderTest {
 
@@ -137,5 +136,86 @@ public class ByteBuilderTest {
         ByteBuilder bb = new ByteBuilder(1);
 
         assertThrows(IllegalArgumentException.class, () -> bb.setInt(0, 2, 7));
+    }
+
+    @Test
+    public void testSetSignedInt() {
+        int value = 33;
+        ByteBuilder bb = new ByteBuilder(3);
+        bb.setSignedInt(0, 24, value);
+        byte[] message = bb.get();
+        int messageValue = (message[0] & 0xff) << 16 | (message[1] & 0xff) << 8 | (message[2] & 0xff);
+        assertEquals(value, messageValue);
+    }
+
+    @Test
+    public void testSetPositiveSignedInt() {
+        int value = 5;
+        ByteBuilder bb = new ByteBuilder(1);
+        bb.setSignedInt(4, 8, value);
+        byte[] message = bb.get();
+        int messageValue = (message[0] & 0xff);
+        assertEquals(5, messageValue);
+    }
+
+    @Test
+    public void testSetNegativeSignedInt() {
+        int value = -4;
+        ByteBuilder bb = new ByteBuilder(1);
+        bb.setSignedInt(4, 8, value);
+        byte[] message = bb.get();
+        int messageValue = (message[0] & 0xff);
+        assertEquals(12, messageValue);
+    }
+
+    @Test
+    public void testSetTooLargePositiveSignedInt() {
+        int value = 8;
+        ByteBuilder bb = new ByteBuilder(1);
+        assertThrows(IllegalArgumentException.class, () -> bb.setSignedInt(4, 8, value));
+    }
+
+    @Test
+    public void testSetTooSmallNegativeSignedInt() {
+        int value = -9;
+        ByteBuilder bb = new ByteBuilder(1);
+        assertThrows(IllegalArgumentException.class, () -> bb.setSignedInt(4, 8, value));
+    }
+
+    @Test
+    public void testSetLargeEdgeCaseSignedInt() {
+        int value = 7;
+        ByteBuilder bb = new ByteBuilder(1);
+        byte[] message = bb.get();
+        bb.setSignedInt(4, 8, value);
+        int messageValue = (message[0] & 0xff);
+        assertEquals(7, messageValue);
+    }
+
+    @Test
+    public void testSetSmallEdgeCaseSignedInt() {
+        int value = -8;
+        ByteBuilder bb = new ByteBuilder(1);
+        byte[] message = bb.get();
+        bb.setSignedInt(4, 8, value);
+        int messageValue = (message[0] & 0xff);
+        assertEquals(8, messageValue);
+    }
+
+    @Test
+    public void test32bitSignedInt() {
+        int value = -8;
+        ByteBuilder bb = new ByteBuilder(4);
+        byte[] message = bb.get();
+        bb.setSignedInt(0, 32, value);
+        int messageValue = (message[0] & 0xff) << 24 | (message[1] & 0xff) << 16 | (message[2] & 0xff) << 8 | (message[3] & 0xff);
+        assertEquals(value, messageValue);
+    }
+
+    @Test
+    public void testMoreThan32bitSignedInt() {
+        int value = -8;
+        ByteBuilder bb = new ByteBuilder(8);
+        assertThrows(IllegalArgumentException.class, () -> bb.setSignedInt(0, 64, value));
     }
 }

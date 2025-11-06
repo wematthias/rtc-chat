@@ -35,6 +35,18 @@ public class ByteBuilder {
         }
     }
 
+    public void setSignedInt(int from, int to, int value) {
+        if (value > ((1 << (to - from - 1)) - 1)) throw new IllegalArgumentException("Signed int is too large");
+        else if (value < -(1 << (to - from - 1))) throw new IllegalArgumentException("Signed int is too small");
+        setInt(from, to, reduceBits(value, to - from));
+    }
+
+    private static int reduceBits(int value, int bitCount) {
+        if (bitCount > BITS_IN_BYTE * BYTES_IN_INT) throw new IllegalArgumentException("Cannot reduce int to more than 32 bits");
+        else if (bitCount == BITS_IN_BYTE * BYTES_IN_INT) return value;
+        return value & ((1 << bitCount) - 1);
+    }
+
     public byte[] get() {
         return array;
     }
