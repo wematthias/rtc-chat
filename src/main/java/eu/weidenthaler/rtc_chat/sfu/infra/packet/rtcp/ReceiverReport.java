@@ -1,0 +1,71 @@
+package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp;
+
+import eu.weidenthaler.rtc_chat.sfu.utils.ByteBuilder;
+
+import java.util.List;
+
+public class ReceiverReport {
+    private static final int VERSION = 2;
+    private static final int PADDING = 0;
+    private static final int PT = 201;
+    private static final int BITS_IN_BYTE = 8;
+
+    private final int reporter;
+    private final List<ReportBlock> reportBlock;
+
+    private final byte[] message;
+
+    public static class Builder {
+        private int reporter;
+        private List<ReportBlock> reportBlock;
+
+        public Builder reporter(int reporter) {
+            this.reporter = reporter;
+            return this;
+        }
+
+        public Builder reportBlock(List<ReportBlock> reportBlock) {
+            this.reportBlock = reportBlock;
+            return this;
+        }
+
+        public ReceiverReport build() {
+            return new ReceiverReport(this);
+        }
+    }
+
+    private ReceiverReport(Builder builder) {
+        reporter = builder.reporter;
+        reportBlock = builder.reportBlock;
+        message = createMessage();
+    }
+
+    private byte[] createMessage() {
+        int packetLength = 64;
+        for (ReportBlock rp : reportBlock) {
+            packetLength += BITS_IN_BYTE * rp.getMessage().length;
+        }
+        ByteBuilder bb = new ByteBuilder(packetLength / BITS_IN_BYTE);
+        bb.setInt(0, 2, VERSION);
+        bb.setInt(2, 3, PADDING);
+        bb.setInt(3, 8, reportBlock.size());
+        bb.setInt(8, 16, PT);
+        int length = 32;
+        for (ReportBlock rp : reportBlock) {
+            length += rp.getMessage().length * BITS_IN_BYTE;
+        }
+        bb.setInt(16, 32, length / 32);
+        bb.setInt(32, 64, reporter);
+        int reportStart = 64;
+        for (ReportBlock rp : reportBlock) {
+            int reportEnd = reportStart + BITS_IN_BYTE * rp.getMessage().length;
+            bb.setBytes(reportStart, reportEnd, rp.getMessage());
+            reportStart = reportEnd;
+        }
+        return bb.get();
+    }
+
+    public byte[] getMessage() {
+        return this.message;
+    }
+}
