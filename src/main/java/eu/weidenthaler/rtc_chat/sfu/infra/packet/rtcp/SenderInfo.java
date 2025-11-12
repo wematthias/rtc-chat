@@ -8,7 +8,6 @@ public class SenderInfo {
     private final int rtpTimestamp;
     private final int packetCount;
     private final int octetCount;
-    private final byte[] message;
 
     public static class Builder {
         private int timestampMsw;
@@ -53,10 +52,9 @@ public class SenderInfo {
         rtpTimestamp = builder.rtpTimestamp;
         packetCount = builder.packetCount;
         octetCount = builder.octetCount;
-        message = constructMessage();
     }
 
-    private byte[] constructMessage() {
+    public byte[] getMessage() {
         ByteBuilder bb = new ByteBuilder(20);
         bb.setInt(0, 32, timestampMsw);
         bb.setInt(32, 64, timestampLsw);
@@ -64,9 +62,5 @@ public class SenderInfo {
         bb.setInt(96, 128, packetCount);
         bb.setInt(128, 160, octetCount);
         return bb.get();
-    }
-
-    public byte[] getMessage() {
-        return message;
     }
 }

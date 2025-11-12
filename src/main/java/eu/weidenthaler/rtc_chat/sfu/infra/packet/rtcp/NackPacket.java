@@ -11,7 +11,6 @@ public class NackPacket extends FeedbackMessage {
 
     private final List<Integer> packetId;
     private final List<Integer> bitmapLostPackets;
-    private final byte[] message;
 
     public static class Builder extends FeedbackMessage.Builder<Builder> {
         private List<Integer> packetId;
@@ -52,10 +51,10 @@ public class NackPacket extends FeedbackMessage {
         super(builder);
         this.packetId = builder.packetId;
         this.bitmapLostPackets = builder.bitmapLostPackets;
-        this.message = constructMessage();
     }
 
-    private byte[] constructMessage() {
+    @Override
+    public byte[] getMessage() {
         ByteBuilder bb = new ByteBuilder(12 + 4 * packetId.size());
         bb.setInt(0, 2, VERSION);
         bb.setInt(2, 3, PADDING);
@@ -72,10 +71,6 @@ public class NackPacket extends FeedbackMessage {
             bb.setInt(112 + i * 32, 128 + i * 32, bitmapLostPackets.get(i));
         }
         return bb.get();
-    }
-
-    public byte[] getMessage() {
-        return this.message;
     }
 
     public List<Integer> getPacketId() {

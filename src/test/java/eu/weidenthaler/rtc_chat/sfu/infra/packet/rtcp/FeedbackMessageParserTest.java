@@ -2,10 +2,10 @@ package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class FeedbackMessageParserTest {
 
@@ -57,5 +57,36 @@ public class FeedbackMessageParserTest {
 
         FeedbackMessageParser parser = new FeedbackMessageParser(List.of(new NackParser(), new PliParser()));
         assertThrows(IllegalArgumentException.class, () -> parser.parse(message, 0));
+    }
+
+    @Test
+    public void testUnknownParserFeedbackMessage() {
+        int mediaSource = 123;
+        int packetSender = 234;
+        PliPacket pliPacket = new PliPacket.Builder()
+                .mediaSource(mediaSource)
+                .packetSender(packetSender)
+                .build();
+        byte[] message = pliPacket.getMessage();
+        message[0] = 0x2;
+
+        FeedbackMessageParser parser = new FeedbackMessageParser(new ArrayList<>());
+        assertFalse(parser.canParse(message, 0));
+    }
+
+
+    @Test
+    public void testWrongParserFeedbackMessage() {
+        int mediaSource = 123;
+        int packetSender = 234;
+        PliPacket pliPacket = new PliPacket.Builder()
+                .mediaSource(mediaSource)
+                .packetSender(packetSender)
+                .build();
+        byte[] message = pliPacket.getMessage();
+        message[0] = 0x2;
+
+        FeedbackMessageParser parser = new FeedbackMessageParser(List.of(new NackParser()));
+        assertFalse(parser.canParse(message, 0));
     }
 }

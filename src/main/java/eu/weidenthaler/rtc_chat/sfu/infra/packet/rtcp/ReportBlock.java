@@ -10,7 +10,6 @@ public class ReportBlock {
     private final int jitter;
     private final int lastSenderReportTimestamp;
     private final int delay;
-    private final byte[] message;
     private final static int PACKET_LOST_BIT_LIMIT = 8388608;
 
     public static class Builder {
@@ -70,10 +69,9 @@ public class ReportBlock {
         jitter = builder.jitter;
         lastSenderReportTimestamp = builder.lastSenderReportTimestamp;
         delay = builder.delay;
-        message = createMessage();
     }
 
-    private byte[] createMessage() {
+    public byte[] getMessage() {
         ByteBuilder bb = new ByteBuilder(24);
         bb.setInt(0, 32, ssrc);
         bb.setInt(32, 40, fractionLost);
@@ -85,9 +83,5 @@ public class ReportBlock {
         bb.setInt(128, 160, lastSenderReportTimestamp);
         bb.setInt(160, 192, delay);
         return bb.get();
-    }
-
-    public byte[] getMessage() {
-        return message;
     }
 }

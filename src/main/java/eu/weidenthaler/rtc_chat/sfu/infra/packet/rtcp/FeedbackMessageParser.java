@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public class FeedbackMessageParser implements FeedbackParser {
 
-    private List<FeedbackParser> parsers;
+    private final List<FeedbackParser> parsers;
 
     public FeedbackMessageParser(List<FeedbackParser> parsers) {
         this.parsers = parsers;

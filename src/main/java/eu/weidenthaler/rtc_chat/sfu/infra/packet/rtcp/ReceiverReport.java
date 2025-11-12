@@ -13,8 +13,6 @@ public class ReceiverReport {
     private final int reporter;
     private final List<ReportBlock> reportBlock;
 
-    private final byte[] message;
-
     public static class Builder {
         private int reporter;
         private List<ReportBlock> reportBlock;
@@ -37,10 +35,9 @@ public class ReceiverReport {
     private ReceiverReport(Builder builder) {
         reporter = builder.reporter;
         reportBlock = builder.reportBlock;
-        message = createMessage();
     }
 
-    private byte[] createMessage() {
+    public byte[] getMessage() {
         int packetLength = 64;
         for (ReportBlock rp : reportBlock) {
             packetLength += BITS_IN_BYTE * rp.getMessage().length;
@@ -63,9 +60,5 @@ public class ReceiverReport {
             reportStart = reportEnd;
         }
         return bb.get();
-    }
-
-    public byte[] getMessage() {
-        return this.message;
     }
 }

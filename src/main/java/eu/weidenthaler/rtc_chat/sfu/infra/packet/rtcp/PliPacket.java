@@ -8,8 +8,6 @@ public class PliPacket extends FeedbackMessage {
     static final int PT = 206;
     private static final int LENGTH = 2;
 
-    private final byte[] message;
-
     public static class Builder extends FeedbackMessage.Builder<Builder> {
         @Override
         public PliPacket build() {
@@ -24,10 +22,10 @@ public class PliPacket extends FeedbackMessage {
 
     private PliPacket(Builder builder) {
         super(builder);
-        this.message = createMessage();
     }
 
-    private byte[] createMessage() {
+    @Override
+    public byte[] getMessage() {
         ByteBuilder bb = new ByteBuilder(12);
         bb.setInt(0, 2, VERSION);
         bb.setInt(2, 3, PADDING);
@@ -37,9 +35,5 @@ public class PliPacket extends FeedbackMessage {
         bb.setInt(32, 64, packetSender);
         bb.setInt(64, 96, mediaSource);
         return bb.get();
-    }
-
-    public byte[] getMessage() {
-        return this.message;
     }
 }

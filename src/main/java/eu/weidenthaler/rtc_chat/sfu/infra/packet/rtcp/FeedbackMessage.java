@@ -36,4 +36,6 @@ public abstract class FeedbackMessage {
     public int getPacketSender() {
         return packetSender;
     }
+
+    public abstract byte[] getMessage();
 }
