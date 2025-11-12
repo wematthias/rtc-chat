@@ -6,8 +6,8 @@ import java.util.List;
 
 public class NackPacket extends FeedbackMessage {
     private static final int PADDING = 0;
-    private static final int FMT = 1;
-    private static final int PT = 205;
+    static final int FMT = 1;
+    static final int PT = 205;
 
     private final List<Integer> packetId;
     private final List<Integer> bitmapLostPackets;

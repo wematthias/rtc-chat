@@ -3,11 +3,12 @@ package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp;
 import java.util.ArrayList;
 import java.util.List;
 
-public class NackParser extends FeedbackMessageParser {
+public class NackParser implements FeedbackParser {
 
-    public static NackPacket parse(byte[] message, int offset) {
-        int packetSender = packetSender(message, offset);
-        int mediaSource = mediaSource(message, offset);
+    @Override
+    public NackPacket parse(byte[] message, int offset) {
+        int packetSender = FeedbackMessageUtil.packetSender(message, offset);
+        int mediaSource = FeedbackMessageUtil.mediaSource(message, offset);
         int packetLength = (message[offset + 2] & 0xff) << 8 | (message[offset + 3] & 0xff);
         List<Integer> packetId = new ArrayList<>();
         List<Integer> bitmapLostPackets = new ArrayList<>();
@@ -23,5 +24,12 @@ public class NackParser extends FeedbackMessageParser {
                 .packetId(packetId)
                 .bitmapLostPackets(bitmapLostPackets)
                 .build();
+    }
+
+    @Override
+    public boolean canParse(byte[] message, int offset) {
+        int fmt = message[offset] & 0x1f;
+        int pt = message[offset + 1] & 0xff;
+        return fmt == NackPacket.FMT && pt == NackPacket.PT;
     }
 }

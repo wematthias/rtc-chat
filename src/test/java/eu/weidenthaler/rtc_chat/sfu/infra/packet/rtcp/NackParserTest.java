@@ -21,7 +21,8 @@ public class NackParserTest {
                 .bitmapLostPackets(bitmapLostPackets).build();
         byte[] packet = nackPacket.getMessage();
 
-        NackPacket nack = NackParser.parse(packet, 0);
+        NackParser parser = new NackParser();
+        NackPacket nack = parser.parse(packet, 0);
 
         assertEquals(List.of(packetId), nack.getPacketId());
         assertEquals(List.of(bitmapLostPackets), nack.getBitmapLostPackets());
@@ -42,11 +43,43 @@ public class NackParserTest {
                 .bitmapLostPackets(bitmapLostPackets).build();
         byte[] packet = nackPacket.getMessage();
 
-        NackPacket nack = NackParser.parse(packet, 0);
+        NackParser parser = new NackParser();
+        NackPacket nack = parser.parse(packet, 0);
 
         assertEquals(packetId, nack.getPacketId());
         assertEquals(bitmapLostPackets, nack.getBitmapLostPackets());
         assertEquals(mediaSource, nack.getMediaSource());
         assertEquals(packetSender, nack.getPacketSender());
+    }
+
+    @Test
+    public void testCanParse() {
+        int nackSource = -123;
+        int nackSender = -234;
+        int packetId = 42;
+        int bitmapLostPackets = 0x5;
+        NackPacket nackPacket = new NackPacket.Builder()
+                .mediaSource(nackSource)
+                .packetSender(nackSender)
+                .packetId(packetId)
+                .bitmapLostPackets(bitmapLostPackets).build();
+        byte[] nackMessage = nackPacket.getMessage();
+
+        NackParser parser = new NackParser();
+        assertTrue(parser.canParse(nackMessage, 0));
+    }
+
+    @Test
+    public void testCannotParse() {
+        int pliSource = 123;
+        int pliSender = 234;
+        PliPacket pliPacket = new PliPacket.Builder()
+                .mediaSource(pliSource)
+                .packetSender(pliSender)
+                .build();
+        byte[] pliMessage = pliPacket.getMessage();
+
+        NackParser parser = new NackParser();
+        assertFalse(parser.canParse(pliMessage, 0));
     }
 }

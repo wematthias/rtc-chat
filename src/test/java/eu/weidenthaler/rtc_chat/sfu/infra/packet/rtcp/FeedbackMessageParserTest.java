@@ -2,6 +2,8 @@ package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -20,7 +22,8 @@ public class FeedbackMessageParserTest {
                 .bitmapLostPackets(bitmapLostPackets).build();
         byte[] packet = nackPacket.getMessage();
 
-        FeedbackMessage feedbackMessage = FeedbackMessageParser.parse(packet, 0);
+        FeedbackMessageParser parser = new FeedbackMessageParser(List.of(new NackParser(), new PliParser()));
+        FeedbackMessage feedbackMessage = parser.parse(packet, 0);
 
         assertInstanceOf(NackPacket.class, feedbackMessage);
     }
@@ -35,7 +38,8 @@ public class FeedbackMessageParserTest {
                 .build();
         byte[] message = pliPacket.getMessage();
 
-        FeedbackMessage feedbackMessage = FeedbackMessageParser.parse(message, 0);
+        FeedbackMessageParser parser = new FeedbackMessageParser(List.of(new NackParser(), new PliParser()));
+        FeedbackMessage feedbackMessage = parser.parse(message, 0);
 
         assertInstanceOf(PliPacket.class, feedbackMessage);
     }
@@ -51,6 +55,7 @@ public class FeedbackMessageParserTest {
         byte[] message = pliPacket.getMessage();
         message[0] = 0x2;
 
-        assertThrows(IllegalArgumentException.class, () -> FeedbackMessageParser.parse(message, 0));
+        FeedbackMessageParser parser = new FeedbackMessageParser(List.of(new NackParser(), new PliParser()));
+        assertThrows(IllegalArgumentException.class, () -> parser.parse(message, 0));
     }
 }

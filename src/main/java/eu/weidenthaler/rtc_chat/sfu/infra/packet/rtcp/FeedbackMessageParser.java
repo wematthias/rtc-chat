@@ -1,24 +1,25 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp;
 
-public abstract class FeedbackMessageParser {
+import java.util.List;
+import java.util.Optional;
 
-    public static FeedbackMessage parse(byte[] message, int offset) {
-        int fmt = message[offset] & 0x1f;
-        int pt = message[offset + 1] & 0xff;
+public class FeedbackMessageParser implements FeedbackParser {
 
-        if (fmt == 1 && pt == 205) {
-            return NackParser.parse(message, offset);
-        } else if (fmt == 1 && pt == 206) {
-            return PliParser.parse(message, offset);
-        }
-        throw new IllegalArgumentException("Unknown feedback message type");
+    private List<FeedbackParser> parsers;
+
+    public FeedbackMessageParser(List<FeedbackParser> parsers) {
+        this.parsers = parsers;
     }
 
-    public static int packetSender(byte[] message, int offset) {
-        return (message[offset + 4] & 0xff) << 24 | (message[offset + 5] & 0xff) << 16 | (message[offset + 6] & 0xff) << 8 | (message[offset + 7] & 0xff);
+    @Override
+    public FeedbackMessage parse(byte[] message, int offset) {
+        Optional<FeedbackParser> parser = parsers.stream().filter(p -> p.canParse(message, offset)).findFirst();
+        if (parser.isEmpty()) throw new IllegalArgumentException("Couldn't find suitable parser for the message.");
+        return parser.get().parse(message, offset);
     }
 
-    public static int mediaSource(byte[] message, int offset) {
-        return (message[offset + 8] & 0xff) << 24 | (message[offset + 9] & 0xff) << 16 | (message[offset + 10] & 0xff) << 8 | (message[offset + 11] & 0xff);
+    @Override
+    public boolean canParse(byte[] message, int offset) {
+        return parsers.stream().anyMatch(parser -> parser.canParse(message, offset));
     }
 }

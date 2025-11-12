@@ -4,8 +4,8 @@ import eu.weidenthaler.rtc_chat.sfu.utils.ByteBuilder;
 
 public class PliPacket extends FeedbackMessage {
     private static final int PADDING = 0;
-    private static final int FMT = 1;
-    private static final int PT = 206;
+    static final int FMT = 1;
+    static final int PT = 206;
     private static final int LENGTH = 2;
 
     private final byte[] message;

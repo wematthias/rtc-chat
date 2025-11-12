@@ -2,7 +2,7 @@ package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class PliParserTest {
 
@@ -16,9 +16,41 @@ public class PliParserTest {
                 .build();
         byte[] message = pliPacket.getMessage();
 
-        PliPacket pli = PliParser.parse(message, 0);
+        PliParser parser = new PliParser();
+        PliPacket pli = parser.parse(message, 0);
 
         assertEquals(mediaSource, pli.getMediaSource());
         assertEquals(packetSender, pli.getPacketSender());
+    }
+
+    @Test
+    public void testCannotParse() {
+        int nackSource = -123;
+        int nackSender = -234;
+        int packetId = 42;
+        int bitmapLostPackets = 0x5;
+        NackPacket nackPacket = new NackPacket.Builder()
+                .mediaSource(nackSource)
+                .packetSender(nackSender)
+                .packetId(packetId)
+                .bitmapLostPackets(bitmapLostPackets).build();
+        byte[] nackMessage = nackPacket.getMessage();
+
+        PliParser parser = new PliParser();
+        assertFalse(parser.canParse(nackMessage, 0));
+    }
+
+    @Test
+    public void testCanParse() {
+        int pliSource = 123;
+        int pliSender = 234;
+        PliPacket pliPacket = new PliPacket.Builder()
+                .mediaSource(pliSource)
+                .packetSender(pliSender)
+                .build();
+        byte[] pliMessage = pliPacket.getMessage();
+
+        PliParser parser = new PliParser();
+        assertTrue(parser.canParse(pliMessage, 0));
     }
 }
