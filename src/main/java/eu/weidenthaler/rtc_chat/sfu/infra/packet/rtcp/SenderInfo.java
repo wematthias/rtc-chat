@@ -63,4 +63,24 @@ public class SenderInfo {
         bb.setInt(128, 160, octetCount);
         return bb.get();
     }
+
+    public int getTimestampMsw() {
+        return timestampMsw;
+    }
+
+    public int getTimestampLsw() {
+        return timestampLsw;
+    }
+
+    public int getRtpTimestamp() {
+        return rtpTimestamp;
+    }
+
+    public int getPacketCount() {
+        return packetCount;
+    }
+
+    public int getOctetCount() {
+        return octetCount;
+    }
 }

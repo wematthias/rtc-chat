@@ -61,4 +61,12 @@ public class ReceiverReport {
         }
         return bb.get();
     }
+
+    public int getReporter() {
+        return reporter;
+    }
+
+    public List<ReportBlock> getReportBlock() {
+        return reportBlock;
+    }
 }

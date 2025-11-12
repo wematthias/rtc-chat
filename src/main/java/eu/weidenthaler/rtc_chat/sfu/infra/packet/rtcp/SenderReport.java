@@ -71,4 +71,16 @@ public class SenderReport {
         }
         return bb.get();
     }
+
+    public int getSender() {
+        return sender;
+    }
+
+    public SenderInfo getSenderInfo() {
+        return senderInfo;
+    }
+
+    public List<ReportBlock> getReportBlock() {
+        return reportBlock;
+    }
 }

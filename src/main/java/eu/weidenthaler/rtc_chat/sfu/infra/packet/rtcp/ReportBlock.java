@@ -84,4 +84,32 @@ public class ReportBlock {
         bb.setInt(160, 192, delay);
         return bb.get();
     }
+
+    public int getSsrc() {
+        return ssrc;
+    }
+
+    public int getFractionLost() {
+        return fractionLost;
+    }
+
+    public int getPacketsLost() {
+        return packetsLost;
+    }
+
+    public int getHighestSequence() {
+        return highestSequence;
+    }
+
+    public int getJitter() {
+        return jitter;
+    }
+
+    public int getLastSenderReportTimestamp() {
+        return lastSenderReportTimestamp;
+    }
+
+    public int getDelay() {
+        return delay;
+    }
 }
