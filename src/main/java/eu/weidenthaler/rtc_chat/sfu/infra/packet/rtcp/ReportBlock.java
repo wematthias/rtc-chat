@@ -74,7 +74,8 @@ public class ReportBlock {
     public byte[] getMessage() {
         ByteBuilder bb = new ByteBuilder(24);
         bb.setInt(0, 32, ssrc);
-        bb.setInt(32, 40, fractionLost);
+        // RTC 3550: If the loss is negative due to duplicates, the fraction lost is set to zero.
+        bb.setInt(32, 40, packetsLost < 0 ? 0 : fractionLost);
         int trimmedPacketsLost = Math.min(packetsLost, PACKET_LOST_BIT_LIMIT - 1);
         trimmedPacketsLost = Math.max(trimmedPacketsLost, -PACKET_LOST_BIT_LIMIT);
         bb.setSignedInt(40, 64, trimmedPacketsLost);

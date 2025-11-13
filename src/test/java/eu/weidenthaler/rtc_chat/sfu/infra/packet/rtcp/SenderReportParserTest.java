@@ -42,7 +42,7 @@ public class SenderReportParserTest {
                 .build();
         int ssrc2 = 1231;
         int fractionLost2 = 102;
-        int packetsLost2 = 771;
+        int packetsLost2 = -771;
         int highestSequence2 = 33001;
         int jitter2 = 331;
         int lastSenderReportTimestamp2 = 77441;
@@ -84,7 +84,7 @@ public class SenderReportParserTest {
         assertEquals(lastSenderReportTimestamp, reportBlock.get(0).getLastSenderReportTimestamp());
         assertEquals(delay, reportBlock.get(0).getDelay());
         assertEquals(ssrc2, reportBlock.get(1).getSsrc());
-        assertEquals(fractionLost2, reportBlock.get(1).getFractionLost());
+        assertEquals(0, reportBlock.get(1).getFractionLost());
         assertEquals(packetsLost2, reportBlock.get(1).getPacketsLost());
         assertEquals(highestSequence2, reportBlock.get(1).getHighestSequence());
         assertEquals(jitter2, reportBlock.get(1).getJitter());
