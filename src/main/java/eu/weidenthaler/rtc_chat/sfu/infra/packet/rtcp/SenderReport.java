@@ -2,6 +2,7 @@ package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp;
 
 import eu.weidenthaler.rtc_chat.sfu.utils.ByteBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class SenderReport {
@@ -17,7 +18,7 @@ public class SenderReport {
     public static class Builder {
         private int sender;
         private SenderInfo senderInfo;
-        private List<ReportBlock> reportBlock;
+        private List<ReportBlock> reportBlock = new ArrayList<>();
 
         public Builder sender(int sender) {
             this.sender = sender;

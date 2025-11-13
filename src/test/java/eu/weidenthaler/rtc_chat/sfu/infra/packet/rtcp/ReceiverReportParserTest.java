@@ -71,4 +71,20 @@ public class ReceiverReportParserTest {
         assertEquals(lastSenderReportTimestamp2, reportBlock.get(1).getLastSenderReportTimestamp());
         assertEquals(delay2, reportBlock.get(1).getDelay());
     }
+
+    @Test
+    public void testEmptyReceiverReportContent() {
+        int reporter = 456;
+        ReceiverReport rr = new ReceiverReport.Builder()
+                .reporter(reporter)
+                .build();
+        byte[] message = rr.getMessage();
+
+        ReceiverReportParser parser = new ReceiverReportParser();
+        ReceiverReport report = parser.parse(message, 0);
+        List<ReportBlock> reportBlock = report.getReportBlock();
+
+        assertEquals(reporter, report.getReporter());
+        assertEquals(0, reportBlock.size());
+    }
 }

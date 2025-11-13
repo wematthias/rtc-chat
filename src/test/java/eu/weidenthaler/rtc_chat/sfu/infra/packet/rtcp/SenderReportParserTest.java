@@ -91,4 +91,40 @@ public class SenderReportParserTest {
         assertEquals(lastSenderReportTimestamp2, reportBlock.get(1).getLastSenderReportTimestamp());
         assertEquals(delay2, reportBlock.get(1).getDelay());
     }
+
+    @Test
+    public void testEmptySenderReportContent() {
+        int sender = 123;
+        int timestampMsw = 131111;
+        int timestampLsw = 14;
+        int rtpTimestamp = 15;
+        int packetCount = 230;
+        int octetCount = 20;
+        SenderInfo si = new SenderInfo.Builder()
+                .timestampMsw(timestampMsw)
+                .timestampLsw(timestampLsw)
+                .rtpTimestamp(rtpTimestamp)
+                .packetCount(packetCount)
+                .octetCount(octetCount)
+                .build();
+
+        SenderReport sr = new SenderReport.Builder()
+                .sender(sender)
+                .senderInfo(si)
+                .build();
+        byte[] message = sr.getMessage();
+
+        SenderReportParser parser = new SenderReportParser();
+        SenderReport report = parser.parse(message, 0);
+        SenderInfo info = report.getSenderInfo();
+        List<ReportBlock> reportBlock = report.getReportBlock();
+
+        assertEquals(sender, report.getSender());
+        assertEquals(timestampMsw, info.getTimestampMsw());
+        assertEquals(timestampLsw, info.getTimestampLsw());
+        assertEquals(rtpTimestamp, info.getRtpTimestamp());
+        assertEquals(packetCount, info.getPacketCount());
+        assertEquals(octetCount, info.getOctetCount());
+        assertEquals(0, reportBlock.size());
+    }
 }
