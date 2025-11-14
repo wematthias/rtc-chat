@@ -1,5 +1,6 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.report;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.report.ReportBlock;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.report.SenderInfo;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.report.SenderReport;
@@ -69,7 +70,8 @@ public class SenderReportParserTest {
         byte[] message = sr.getMessage();
 
         SenderReportParser parser = new SenderReportParser();
-        SenderReport report = parser.parse(message, 0);
+        ParseResult<SenderReport> result = parser.parse(message, 0);
+        SenderReport report = result.packet();
         SenderInfo info = report.getSenderInfo();
         List<ReportBlock> reportBlock = report.getReportBlock();
 
@@ -93,6 +95,7 @@ public class SenderReportParserTest {
         assertEquals(jitter2, reportBlock.get(1).getJitter());
         assertEquals(lastSenderReportTimestamp2, reportBlock.get(1).getLastSenderReportTimestamp());
         assertEquals(delay2, reportBlock.get(1).getDelay());
+        assertEquals(8 + 20 + 2 * 6 * 4, result.nextOffset());
     }
 
     @Test
@@ -118,7 +121,7 @@ public class SenderReportParserTest {
         byte[] message = sr.getMessage();
 
         SenderReportParser parser = new SenderReportParser();
-        SenderReport report = parser.parse(message, 0);
+        SenderReport report = parser.parse(message, 0).packet();
         SenderInfo info = report.getSenderInfo();
         List<ReportBlock> reportBlock = report.getReportBlock();
 

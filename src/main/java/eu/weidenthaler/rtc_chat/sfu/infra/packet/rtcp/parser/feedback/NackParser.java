@@ -1,15 +1,16 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.feedback;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.FeedbackMessageUtil;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.NackPacket;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class NackParser implements FeedbackParser {
+public class NackParser implements FeedbackParser<NackPacket> {
 
     @Override
-    public NackPacket parse(byte[] message, int offset) {
+    public ParseResult<NackPacket> parse(byte[] message, int offset) {
         int packetSender = FeedbackMessageUtil.packetSender(message, offset);
         int mediaSource = FeedbackMessageUtil.mediaSource(message, offset);
         int packetLength = (message[offset + 2] & 0xff) << 8 | (message[offset + 3] & 0xff);
@@ -21,12 +22,12 @@ public class NackParser implements FeedbackParser {
             packetId.add(id);
             bitmapLostPackets.add(blp);
         }
-        return new NackPacket.Builder()
+        return new ParseResult<>(new NackPacket.Builder()
                 .mediaSource(mediaSource)
                 .packetSender(packetSender)
                 .packetId(packetId)
                 .bitmapLostPackets(bitmapLostPackets)
-                .build();
+                .build(), offset + 4 * (1 + packetLength));
     }
 
     @Override

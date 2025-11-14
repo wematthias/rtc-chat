@@ -1,5 +1,6 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.feedback;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.NackPacket;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.PliPacket;
 import org.junit.jupiter.api.Test;
@@ -19,10 +20,12 @@ public class PliParserTest {
         byte[] message = pliPacket.getMessage();
 
         PliParser parser = new PliParser();
-        PliPacket pli = parser.parse(message, 0);
+        ParseResult<PliPacket> result = parser.parse(message, 0);
+        PliPacket pli = result.packet();
 
         assertEquals(mediaSource, pli.getMediaSource());
         assertEquals(packetSender, pli.getPacketSender());
+        assertEquals(12, result.nextOffset());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.report;
 
-import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.common.RtcpParser;
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.RtcpParser;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.report.ReportBlock;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.report.SenderInfo;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.report.SenderReport;
@@ -8,7 +9,7 @@ import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.report.SenderReport
 import java.util.ArrayList;
 import java.util.List;
 
-public class SenderReportParser implements RtcpParser {
+public class SenderReportParser implements RtcpParser<SenderReport> {
 
     private final SenderInfoParser senderInfoParser;
     private final ReportBlockParser reportBlockParser;
@@ -19,7 +20,8 @@ public class SenderReportParser implements RtcpParser {
     }
 
     @Override
-    public SenderReport parse(byte[] message, int offset) {
+    public ParseResult<SenderReport> parse(byte[] message, int offset) {
+        int packetLength = (message[offset + 2] & 0xff) << 8 | (message[offset + 3] & 0xff);
         int sender = (message[offset + 4] & 0xff) << 24 | (message[offset + 5] & 0xff) << 16 | (message[offset + 6] & 0xff) << 8 | (message[offset + 7] & 0xff);
         SenderInfo senderInfo = senderInfoParser.parse(message, 8);
         int reportBlockCount = message[offset] & 0b0001_1111;
@@ -27,11 +29,11 @@ public class SenderReportParser implements RtcpParser {
         for (int i = 0; i < reportBlockCount; i++) {
             reportBlocks.add(reportBlockParser.parse(message, offset + 8 + 20 + 24 * i));
         }
-        return new SenderReport.Builder()
+        return new ParseResult<>(new SenderReport.Builder()
                 .sender(sender)
                 .senderInfo(senderInfo)
                 .reportBlock(reportBlocks)
-                .build();
+                .build(), 4 * (1 + packetLength));
     }
 
     @Override

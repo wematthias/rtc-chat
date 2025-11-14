@@ -1,33 +1,35 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.sdes;
 
-import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.common.RtcpParser;
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.RtcpParser;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.sdes.SdesChunk;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.sdes.SdesPacket;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class SdesPacketParser implements RtcpParser {
+public class SdesParser implements RtcpParser<SdesPacket> {
 
     private final SdesChunkParser chunkParser;
 
-    public SdesPacketParser() {
+    public SdesParser() {
         chunkParser = new SdesChunkParser();
     }
 
     @Override
-    public SdesPacket parse(byte[] message, int offset) {
+    public ParseResult<SdesPacket> parse(byte[] message, int offset) {
+        int packetLength = (message[offset + 2] & 0xff) << 8 | (message[offset + 3] & 0xff);
         int sourceCount = message[offset] & 0b0001_1111;
         List<SdesChunk> chunkList = new ArrayList<>();
         int position = offset + 4;
         while (chunkList.size() < sourceCount) {
-            SdesChunkParser.ParseResult chunkParsingResult = chunkParser.parse(message, position);
-            chunkList.add(chunkParsingResult.chunk());
+            ParseResult<SdesChunk> chunkParsingResult = chunkParser.parse(message, position);
+            chunkList.add(chunkParsingResult.packet());
             position = chunkParsingResult.nextOffset();
         }
-        return new SdesPacket.Builder()
+        return new ParseResult<>(new SdesPacket.Builder()
                 .chunk(chunkList)
-                .build();
+                .build(), 4 * (1 + packetLength));
     }
 
     @Override

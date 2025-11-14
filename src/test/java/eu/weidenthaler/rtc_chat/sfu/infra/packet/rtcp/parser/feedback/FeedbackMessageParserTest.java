@@ -1,5 +1,6 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.feedback;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.FeedbackMessage;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.NackPacket;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.PliPacket;
@@ -26,7 +27,7 @@ public class FeedbackMessageParserTest {
         byte[] packet = nackPacket.getMessage();
 
         FeedbackMessageParser parser = new FeedbackMessageParser(List.of(new NackParser(), new PliParser()));
-        FeedbackMessage feedbackMessage = parser.parse(packet, 0);
+        FeedbackMessage feedbackMessage = parser.parse(packet, 0).packet();
 
         assertInstanceOf(NackPacket.class, feedbackMessage);
     }
@@ -42,9 +43,11 @@ public class FeedbackMessageParserTest {
         byte[] message = pliPacket.getMessage();
 
         FeedbackMessageParser parser = new FeedbackMessageParser(List.of(new NackParser(), new PliParser()));
-        FeedbackMessage feedbackMessage = parser.parse(message, 0);
+        ParseResult<FeedbackMessage> result = parser.parse(message, 0);
+        FeedbackMessage feedbackMessage = result.packet();
 
         assertInstanceOf(PliPacket.class, feedbackMessage);
+        assertEquals(12, result.nextOffset());
     }
 
     @Test

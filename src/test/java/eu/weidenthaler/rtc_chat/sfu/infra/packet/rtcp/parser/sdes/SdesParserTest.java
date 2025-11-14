@@ -1,5 +1,6 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.sdes;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.sdes.SdesChunk;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.sdes.SdesPacket;
 import org.junit.jupiter.api.Test;
@@ -8,7 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class SdesPacketParserTest {
+public class SdesParserTest {
 
     @Test
     public void testSdesPacketContent() {
@@ -25,12 +26,14 @@ public class SdesPacketParserTest {
                 .build();
         byte[] message = sdesPacket.getMessage();
 
-        SdesPacketParser parser = new SdesPacketParser();
-        SdesPacket packet = parser.parse(message, 0);
+        SdesParser parser = new SdesParser();
+        ParseResult<SdesPacket> result = parser.parse(message, 0);
+        SdesPacket packet = result.packet();
 
         assertEquals(2, packet.getChunk().size());
         assertEquals(ssrc, packet.getChunk().get(0).getSsrc());
         assertEquals(ssrc2, packet.getChunk().get(1).getSsrc());
+        assertEquals(20, result.nextOffset());
     }
 
     @Test
@@ -39,8 +42,8 @@ public class SdesPacketParserTest {
                 .build();
         byte[] message = sdesPacket.getMessage();
 
-        SdesPacketParser parser = new SdesPacketParser();
-        SdesPacket packet = parser.parse(message, 0);
+        SdesParser parser = new SdesParser();
+        SdesPacket packet = parser.parse(message, 0).packet();
 
         assertEquals(0, packet.getChunk().size());
     }
@@ -51,7 +54,7 @@ public class SdesPacketParserTest {
                 .build();
         byte[] message = sdesPacket.getMessage();
 
-        SdesPacketParser parser = new SdesPacketParser();
+        SdesParser parser = new SdesParser();
 
         assertTrue(parser.canParse(message, 0));
         assertFalse(parser.canParse(message, 1));

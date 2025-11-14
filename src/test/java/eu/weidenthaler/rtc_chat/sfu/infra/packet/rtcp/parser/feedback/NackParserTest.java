@@ -1,5 +1,6 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.feedback;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.NackPacket;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.PliPacket;
 import org.junit.jupiter.api.Test;
@@ -24,12 +25,14 @@ public class NackParserTest {
         byte[] packet = nackPacket.getMessage();
 
         NackParser parser = new NackParser();
-        NackPacket nack = parser.parse(packet, 0);
+        ParseResult<NackPacket> result = parser.parse(packet, 0);
+        NackPacket nack = result.packet();
 
         assertEquals(List.of(packetId), nack.getPacketId());
         assertEquals(List.of(bitmapLostPackets), nack.getBitmapLostPackets());
         assertEquals(mediaSource, nack.getMediaSource());
         assertEquals(packetSender, nack.getPacketSender());
+        assertEquals(16, result.nextOffset());
     }
 
     @Test
@@ -46,7 +49,7 @@ public class NackParserTest {
         byte[] packet = nackPacket.getMessage();
 
         NackParser parser = new NackParser();
-        NackPacket nack = parser.parse(packet, 0);
+        NackPacket nack = parser.parse(packet, 0).packet();
 
         assertEquals(packetId, nack.getPacketId());
         assertEquals(bitmapLostPackets, nack.getBitmapLostPackets());

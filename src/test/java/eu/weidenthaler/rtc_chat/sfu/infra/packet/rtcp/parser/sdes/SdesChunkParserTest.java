@@ -1,5 +1,6 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.sdes;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.sdes.SdesChunk;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.sdes.SdesItem;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.sdes.SdesType;
@@ -27,8 +28,8 @@ public class SdesChunkParserTest {
         byte[] message = chunk.getMessage();
 
         SdesChunkParser parser = new SdesChunkParser();
-        SdesChunkParser.ParseResult parsedResult = parser.parse(message, 0);
-        SdesChunk parsedChunk = parsedResult.chunk();
+        ParseResult<SdesChunk> parsedResult = parser.parse(message, 0);
+        SdesChunk parsedChunk = parsedResult.packet();
 
         assertEquals(ssrc, parsedChunk.getSsrc());
         assertEquals(1, parsedChunk.getItem().size());
@@ -62,8 +63,8 @@ public class SdesChunkParserTest {
         byte[] message = chunk.getMessage();
 
         SdesChunkParser parser = new SdesChunkParser();
-        SdesChunkParser.ParseResult parsedResult = parser.parse(message, 0);
-        SdesChunk parsedChunk = parsedResult.chunk();
+        ParseResult<SdesChunk> parsedResult = parser.parse(message, 0);
+        SdesChunk parsedChunk = parsedResult.packet();
 
         assertEquals(ssrc, parsedChunk.getSsrc());
         assertEquals(3, parsedChunk.getItem().size());

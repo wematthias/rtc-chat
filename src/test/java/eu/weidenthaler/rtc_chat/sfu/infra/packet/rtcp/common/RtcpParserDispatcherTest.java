@@ -1,6 +1,9 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.common;
 
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.NackPacket;
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.RtcpParser;
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.RtcpParserDispatcher;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.feedback.FeedbackMessageParser;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.feedback.NackParser;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.report.SenderReportParser;
@@ -10,21 +13,21 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class RtcpMessageParserTest {
+class RtcpParserDispatcherTest {
 
-    class StubParserTrue implements RtcpParser {
+    class StubParserTrue implements RtcpParser<RtcpPacket> {
         public boolean canParse(byte[] message, int offset) { return true; }
-        public RtcpPacket parse(byte[] message, int offset) { return null; }
+        public ParseResult<RtcpPacket> parse(byte[] message, int offset) { return null; }
     }
 
-    class StubParserFalse implements RtcpParser {
+    class StubParserFalse implements RtcpParser<RtcpPacket> {
         public boolean canParse(byte[] message, int offset) { return false; }
-        public RtcpPacket parse(byte[] message, int offset) { return null; }
+        public ParseResult<RtcpPacket> parse(byte[] message, int offset) { return null; }
     }
 
     @Test
     public void canParseReturnsTrueIfAnyParserSupportsIt() {
-        RtcpMessageParser parser = new RtcpMessageParser(
+        RtcpParserDispatcher parser = new RtcpParserDispatcher(
                 List.of(new StubParserFalse(), new StubParserTrue())
         );
 
@@ -33,7 +36,7 @@ class RtcpMessageParserTest {
 
     @Test
     public void canParseReturnsFalseIfNoParserSupportsIt() {
-        RtcpMessageParser parser = new RtcpMessageParser(
+        RtcpParserDispatcher parser = new RtcpParserDispatcher(
                 List.of(new StubParserFalse())
         );
 
@@ -45,8 +48,8 @@ class RtcpMessageParserTest {
         FeedbackMessageParser feedbackParser =
                 new FeedbackMessageParser(List.of(new NackParser()));
 
-        RtcpMessageParser parser =
-                new RtcpMessageParser(List.of(feedbackParser));
+        RtcpParserDispatcher parser =
+                new RtcpParserDispatcher(List.of(feedbackParser));
 
         NackPacket nackPacket = new NackPacket.Builder()
                 .mediaSource(123)
@@ -67,8 +70,8 @@ class RtcpMessageParserTest {
         FeedbackMessageParser feedbackParser =
                 new FeedbackMessageParser(List.of(new NackParser()));
 
-        RtcpMessageParser parser =
-                new RtcpMessageParser(List.of(new SenderReportParser(), feedbackParser));
+        RtcpParserDispatcher parser =
+                new RtcpParserDispatcher(List.of(new SenderReportParser(), feedbackParser));
 
         int source = 123;
         int sender = 234;
@@ -83,7 +86,7 @@ class RtcpMessageParserTest {
 
         byte[] nackMessage = nackPacket.getMessage();
 
-        RtcpPacket packet = parser.parse(nackMessage, 0);
+        RtcpPacket packet = parser.parse(nackMessage, 0).packet();
         assertInstanceOf(NackPacket.class, packet);
         assertThrows(IllegalArgumentException.class, () -> parser.parse(nackMessage, 1));
     }

@@ -1,5 +1,6 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.sdes;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.sdes.SdesChunk;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.sdes.SdesItem;
 
@@ -14,7 +15,7 @@ public class SdesChunkParser {
         sdesItemParser = new SdesItemParser();
     }
 
-    public ParseResult parse(byte[] message, int offset) {
+    public ParseResult<SdesChunk> parse(byte[] message, int offset) {
         int ssrc = (message[offset] & 0xff) << 24 | (message[offset + 1] & 0xff) << 16 | (message[offset + 2] & 0xff) << 8 | (message[offset + 3] & 0xff);
         int position = offset + 4;
         List<SdesItem> itemList = new ArrayList<>();
@@ -28,8 +29,6 @@ public class SdesChunkParser {
                 .ssrc(ssrc)
                 .item(itemList)
                 .build();
-        return new ParseResult(chunk, position);
+        return new ParseResult<>(chunk, position);
     }
-
-    public record ParseResult(SdesChunk chunk, int nextOffset) {}
 }

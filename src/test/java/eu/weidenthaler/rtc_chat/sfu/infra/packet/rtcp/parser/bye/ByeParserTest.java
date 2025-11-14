@@ -1,5 +1,6 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.bye;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.bye.ByePacket;
 import org.junit.jupiter.api.Test;
 
@@ -7,7 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class ByePacketParserTest {
+public class ByeParserTest {
 
     @Test
     public void testByePacketContent() {
@@ -19,11 +20,13 @@ public class ByePacketParserTest {
                 .build();
         byte[] message = byePacket.getMessage();
 
-        ByePacketParser parser = new ByePacketParser();
-        ByePacket packet = parser.parse(message, 0);
+        ByeParser parser = new ByeParser();
+        ParseResult<ByePacket> result = parser.parse(message, 0);
+        ByePacket packet = result.packet();
 
         assertEquals(ssrc, packet.getSsrc());
         assertEquals(reason, packet.getReason());
+        assertEquals(24, result.nextOffset());
     }
 
     @Test
@@ -34,8 +37,8 @@ public class ByePacketParserTest {
                 .build();
         byte[] message = byePacket.getMessage();
 
-        ByePacketParser parser = new ByePacketParser();
-        ByePacket packet = parser.parse(message, 0);
+        ByeParser parser = new ByeParser();
+        ByePacket packet = parser.parse(message, 0).packet();
 
         assertEquals(ssrc, packet.getSsrc());
         assertNull(packet.getReason());
@@ -49,7 +52,7 @@ public class ByePacketParserTest {
                 .build();
         byte[] message = byePacket.getMessage();
 
-        ByePacketParser parser = new ByePacketParser();
+        ByeParser parser = new ByeParser();
 
         assertTrue(parser.canParse(message, 0));
         assertFalse(parser.canParse(message, 1));

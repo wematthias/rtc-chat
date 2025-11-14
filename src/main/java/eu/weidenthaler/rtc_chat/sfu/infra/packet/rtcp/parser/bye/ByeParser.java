@@ -1,16 +1,17 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.bye;
 
-import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.common.RtcpParser;
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.RtcpParser;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.bye.ByePacket;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ByePacketParser implements RtcpParser {
+public class ByeParser implements RtcpParser<ByePacket> {
 
     @Override
-    public ByePacket parse(byte[] message, int offset) {
+    public ParseResult<ByePacket> parse(byte[] message, int offset) {
         int sourceCount = message[offset] & 0b0001_1111;
         int length = (message[offset + 2] & 0xff) << 8 | (message[offset + 3] & 0xff);
         List<Integer> ssrcList = new ArrayList<>();
@@ -23,10 +24,10 @@ public class ByePacketParser implements RtcpParser {
             int reasonLength = message[offset + 4 + 4 * sourceCount] & 0xff;
             reason = new String(message, offset + 4 + 4 * sourceCount + 1, reasonLength, StandardCharsets.UTF_8);
         }
-        return new ByePacket.Builder()
+        return new ParseResult<>(new ByePacket.Builder()
                 .ssrc(ssrcList)
                 .reason(reason)
-                .build();
+                .build(), offset + 4 * (1 + length));
     }
 
     @Override

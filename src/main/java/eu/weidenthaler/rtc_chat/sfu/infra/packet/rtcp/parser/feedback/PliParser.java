@@ -1,17 +1,19 @@
 package eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.feedback;
 
+import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.parser.common.ParseResult;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.FeedbackMessageUtil;
 import eu.weidenthaler.rtc_chat.sfu.infra.packet.rtcp.packet.feedback.PliPacket;
 
-public class PliParser implements FeedbackParser {
+public class PliParser implements FeedbackParser<PliPacket> {
     @Override
-    public PliPacket parse(byte[] message, int offset) {
+    public ParseResult<PliPacket> parse(byte[] message, int offset) {
+        int packetLength = (message[offset + 2] & 0xff) << 8 | (message[offset + 3] & 0xff);
         int packetSender = FeedbackMessageUtil.packetSender(message, offset);
         int mediaSource = FeedbackMessageUtil.mediaSource(message, offset);
-        return new PliPacket.Builder()
+        return new ParseResult<>(new PliPacket.Builder()
                 .mediaSource(mediaSource)
                 .packetSender(packetSender)
-                .build();
+                .build(), 4 * (1 + packetLength));
     }
 
     @Override
